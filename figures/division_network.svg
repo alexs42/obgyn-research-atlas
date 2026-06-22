@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1080" font-family="Plus Jakarta Sans, sans-serif">
+<rect width="1500" height="1080" fill="#F4F0E8"/>
+<text x="750.0" y="70" text-anchor="middle" font-family="Fraunces, serif" font-size="40" font-weight="600" fill="#211C17">A Connected Research Enterprise</text>
+<text x="750.0" y="104" text-anchor="middle" font-size="18" fill="#6B6051">Eight divisions as equal partners — line weight shows papers co-authored between them</text>
+<line x1="916" y1="738" x2="479" y2="557" stroke="#6E5A3A" stroke-width="2.5" stroke-opacity="0.21" stroke-linecap="round"/>
+<line x1="909" y1="265" x2="591" y2="265" stroke="#6E5A3A" stroke-width="2.5" stroke-opacity="0.21" stroke-linecap="round"/>
+<line x1="1021" y1="483" x2="584" y2="302" stroke="#6E5A3A" stroke-width="3.0" stroke-opacity="0.22" stroke-linecap="round"/>
+<line x1="1042" y1="588" x2="818" y2="812" stroke="#6E5A3A" stroke-width="3.5" stroke-opacity="0.23" stroke-linecap="round"/>
+<line x1="1014" y1="520" x2="486" y2="520" stroke="#6E5A3A" stroke-width="3.9" stroke-opacity="0.24" stroke-linecap="round"/>
+<line x1="458" y1="452" x2="682" y2="228" stroke="#6E5A3A" stroke-width="4.5" stroke-opacity="0.26" stroke-linecap="round"/>
+<line x1="532" y1="686" x2="713" y2="249" stroke="#6E5A3A" stroke-width="4.8" stroke-opacity="0.27" stroke-linecap="round"/>
+<line x1="909" y1="775" x2="591" y2="775" stroke="#6E5A3A" stroke-width="5.1" stroke-opacity="0.28" stroke-linecap="round"/>
+<line x1="1005" y1="679" x2="1005" y2="361" stroke="#6E5A3A" stroke-width="6.2" stroke-opacity="0.32" stroke-linecap="round"/>
+<circle cx="1005" cy="520" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="1005" y="524" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">12</text>
+<line x1="1021" y1="557" x2="584" y2="738" stroke="#6E5A3A" stroke-width="6.4" stroke-opacity="0.33" stroke-linecap="round"/>
+<circle cx="803" cy="647" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="803" y="651" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">13</text>
+<line x1="1042" y1="452" x2="818" y2="228" stroke="#6E5A3A" stroke-width="6.4" stroke-opacity="0.33" stroke-linecap="round"/>
+<circle cx="930" cy="340" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="930" y="344" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">13</text>
+<line x1="1073" y1="609" x2="1041" y2="686" stroke="#6E5A3A" stroke-width="8.4" stroke-opacity="0.43" stroke-linecap="round"/>
+<circle cx="1057" cy="647" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="1057" y="651" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">23</text>
+<line x1="916" y1="811" x2="839" y2="843" stroke="#6E5A3A" stroke-width="9.0" stroke-opacity="0.46" stroke-linecap="round"/>
+<circle cx="877" cy="827" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="877" y="831" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">26</text>
+<line x1="1073" y1="431" x2="1041" y2="354" stroke="#6E5A3A" stroke-width="10.1" stroke-opacity="0.52" stroke-linecap="round"/>
+<circle cx="1057" cy="393" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="1057" y="397" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">33</text>
+<line x1="916" y1="229" x2="839" y2="197" stroke="#6E5A3A" stroke-width="13.4" stroke-opacity="0.75" stroke-linecap="round"/>
+<circle cx="877" cy="213" r="14" fill="#F4F0E8" stroke="#D9D0C0"/>
+<text x="877" y="217" text-anchor="middle" font-size="14" font-weight="600" fill="#5B5547" font-family="JetBrains Mono, monospace">56</text>
+<circle cx="750" cy="160" r="96" fill="#1B4332" fill-opacity="0.13" stroke="#1B4332" stroke-width="3.5"/>
+<text x="750" y="154" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Reproductive</text>
+<text x="750" y="178" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Sciences</text>
+<circle cx="1005" cy="265" r="96" fill="#7B341E" fill-opacity="0.13" stroke="#7B341E" stroke-width="3.5"/>
+<text x="1005" y="259" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Gynecologic</text>
+<text x="1005" y="283" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Oncology</text>
+<circle cx="1110" cy="520" r="96" fill="#5B5547" fill-opacity="0.13" stroke="#5B5547" stroke-width="3.5"/>
+<text x="1110" y="514" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Cores &amp;</text>
+<text x="1110" y="538" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Administration</text>
+<circle cx="1005" cy="775" r="96" fill="#9C4221" fill-opacity="0.13" stroke="#9C4221" stroke-width="3.5"/>
+<text x="1005" y="769" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Academic</text>
+<text x="1005" y="793" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Specialists</text>
+<circle cx="750" cy="880" r="96" fill="#2F855A" fill-opacity="0.13" stroke="#2F855A" stroke-width="3.5"/>
+<text x="750" y="874" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Reproductive &amp;</text>
+<text x="750" y="898" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Population Health</text>
+<circle cx="495" cy="775" r="96" fill="#2C5282" fill-opacity="0.13" stroke="#2C5282" stroke-width="3.5"/>
+<text x="495" y="769" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Maternal-Fetal</text>
+<text x="495" y="793" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Medicine</text>
+<circle cx="390" cy="520" r="96" fill="#975A16" fill-opacity="0.13" stroke="#975A16" stroke-width="3.5"/>
+<text x="390" y="514" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Reproductive</text>
+<text x="390" y="538" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Endocrinology</text>
+<circle cx="495" cy="265" r="96" fill="#44337A" fill-opacity="0.13" stroke="#44337A" stroke-width="3.5"/>
+<text x="495" y="271" text-anchor="middle" font-size="20" font-weight="600" fill="#211C17">Urogynecology</text>
+<rect x="0" y="1022" width="1500" height="58" fill="#1B4332"/>
+<text x="750.0" y="1058" text-anchor="middle" font-size="22" font-weight="600" letter-spacing="1.5" fill="#C9A24B" font-family="Fraunces, serif">ONE DEPARTMENT · SHARED SCIENCE · MANY STRENGTHS</text>
+</svg>

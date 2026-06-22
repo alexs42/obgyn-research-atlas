@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UW–Madison OB/GYN · Research Atlas</title>
+<link rel="stylesheet" href="vendor/fonts/fonts.css"><!-- self-hosted fonts (vendored, fully offline) -->
+<script src="vendor/d3.v7.min.js"></script>
+<script src="vendor/chart.umd.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="vendor/world-110m.js"></script>
+<script src="vendor/us-states-10m.js"></script>
+<style>
+:root{
+  /* Studiolo — elevated atlas palette */
+  --linen:#F4F0E8; --linen-deep:#ECE6DA; --parchment:#FAF7F1; --card:#FBF9F4;
+  --ink:#211C17; --ink-soft:#4A4138; --ink-faint:#8A7E6E;
+  --forest:#1B4332; --forest-bright:#2D6A4F; --brass:#9A6A1E; --brass-bright:#B8862F;
+  --walnut:#5B3A29; --rule:#D9D0C0; --rule-soft:#E5DECF;
+  /* theme colors A–F */
+  --tA:#9C4221; --tB:#1B4332; --tC:#7B341E; --tD:#2C5282; --tE:#975A16; --tF:#44337A;
+  --shadow:0 1px 0 rgba(33,28,23,.04);
+  --r:7px;
+  --fs-hero:clamp(2.6rem,6.2vw,5.4rem);
+  --fs-h2:clamp(1.55rem,3.4vw,2.7rem);
+  --fs-h3:clamp(1.1rem,1.7vw,1.45rem);
+  --fs-kpi:clamp(2.1rem,4.4vw,3.5rem);
+  --fs-body:clamp(.98rem,1.15vw,1.12rem);
+  --fs-small:clamp(.82rem,.95vw,.94rem);
+  --fs-micro:clamp(.7rem,.8vw,.8rem);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+  background:var(--linen); color:var(--ink); font-size:var(--fs-body);
+  line-height:1.55; -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(circle at 18% 12%,rgba(154,106,30,.05),transparent 42%),
+                   radial-gradient(circle at 86% 88%,rgba(27,67,50,.05),transparent 46%);
+  background-attachment:fixed;
+}
+h1,h2,h3,h4{font-family:'Fraunces',Georgia,serif;font-weight:600;line-height:1.05;letter-spacing:-.01em;color:var(--ink)}
+.mono{font-family:'JetBrains Mono',monospace}
+::selection{background:rgba(45,106,79,.18)}
+a{color:var(--forest);text-decoration:none}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:clamp(210px,16vw,260px) 1fr;min-height:100vh}
+nav.rail{
+  position:sticky;top:0;height:100vh;background:var(--parchment);
+  border-right:1px solid var(--rule);padding:clamp(1.1rem,2vw,1.8rem) 0;
+  display:flex;flex-direction:column;gap:.1rem;overflow-y:auto;z-index:30;
+}
+.rail .brand{padding:0 clamp(1rem,1.6vw,1.5rem) 1.2rem;border-bottom:1px solid var(--rule-soft);margin-bottom:1rem}
+.rail .brand .kicker{font-size:var(--fs-micro);letter-spacing:.22em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.rail .brand .ttl{font-family:'Fraunces',serif;font-size:clamp(1.2rem,1.5vw,1.5rem);font-weight:600;margin-top:.35rem;line-height:1.05}
+.rail .brand .sub{font-size:var(--fs-micro);color:var(--ink-faint);margin-top:.45rem}
+.navlink{
+  display:flex;align-items:center;gap:.7rem;padding:.62rem clamp(1rem,1.6vw,1.5rem);
+  font-size:var(--fs-small);color:var(--ink-soft);cursor:pointer;border-left:2.5px solid transparent;
+  transition:all .16s ease;font-weight:500;
+}
+.navlink:hover{background:rgba(27,67,50,.05);color:var(--forest)}
+.navlink.active{background:rgba(27,67,50,.08);color:var(--forest);border-left-color:var(--forest);font-weight:600}
+.navlink .ix{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--ink-faint);width:1.2em}
+.navlink.active .ix{color:var(--brass)}
+.rail .foot{margin-top:auto;padding:1rem clamp(1rem,1.6vw,1.5rem) 0;font-size:var(--fs-micro);color:var(--ink-faint);border-top:1px solid var(--rule-soft)}
+
+main{min-width:0;padding:0}
+section.view{display:none;padding:clamp(1.6rem,3.5vw,3.4rem) clamp(1.3rem,4vw,4rem) 5rem;max-width:1500px;animation:fade .4s ease}
+section.view.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.eyebrow{font-size:var(--fs-micro);letter-spacing:.24em;text-transform:uppercase;color:var(--brass);font-weight:600;margin-bottom:.7rem}
+.viewhead{margin-bottom:2.2rem;max-width:62ch}
+.viewhead h2{font-size:var(--fs-h2)}
+.viewhead p{color:var(--ink-soft);margin-top:.9rem;font-size:var(--fs-body)}
+.rule{height:1px;background:var(--rule);border:0;margin:2.4rem 0}
+
+/* ---------- hero / overview ---------- */
+.hero{padding-bottom:1rem}
+.hero .kicker{font-size:var(--fs-micro);letter-spacing:.26em;text-transform:uppercase;color:var(--brass);font-weight:600}
+.hero h1{font-size:var(--fs-hero);margin:.5rem 0 .3rem;max-width:16ch}
+.hero h1 em{font-style:italic;color:var(--forest);font-weight:500}
+.hero .lede{font-size:clamp(1.05rem,1.5vw,1.3rem);color:var(--ink-soft);max-width:60ch;margin-top:1rem;line-height:1.5}
+.herofig{margin:2.4rem 0 0;border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.herofig img{width:100%;display:block}
+.herofig figcaption{font-size:var(--fs-small);color:var(--ink-soft);padding:.9rem 1.2rem;border-top:1px solid var(--rule-soft);font-style:italic}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin:2.6rem 0}
+.kpi{background:var(--card);padding:clamp(1rem,1.8vw,1.6rem)}
+.kpi .n{font-family:'Fraunces',serif;font-size:var(--fs-kpi);font-weight:600;color:var(--forest);line-height:1}
+.kpi .l{font-size:var(--fs-micro);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-faint);margin-top:.55rem;font-weight:600}
+.kpi .d{font-size:var(--fs-micro);color:var(--ink-soft);margin-top:.3rem}
+
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:clamp(1.2rem,2.5vw,2.4rem);align-items:start}
+@media(max-width:900px){.grid2{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:clamp(1.1rem,2vw,1.7rem)}
+.panel h3{font-size:var(--fs-h3);margin-bottom:.3rem}
+.panel .ph-sub{font-size:var(--fs-small);color:var(--ink-faint);margin-bottom:1.2rem}
+.chartbox{position:relative;width:100%}
+
+/* ---------- divisions ---------- */
+.divgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:clamp(1rem,1.8vw,1.5rem)}
+.themekey{display:flex;flex-wrap:wrap;gap:.5rem .9rem;margin-bottom:1.6rem;padding:.9rem 1.1rem;background:var(--card);border:1px solid var(--rule);border-radius:var(--r)}
+.themekey .ti{display:flex;align-items:center;gap:.5rem;font-size:var(--fs-small);color:var(--ink-soft)}
+.themekey .ti .lt{width:1.55rem;height:1.55rem;border-radius:5px;display:grid;place-items:center;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.82rem;flex-shrink:0}
+.divcard{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:1.4rem;position:relative;overflow:hidden;transition:transform .18s ease,border-color .18s ease}
+.divcard:hover{transform:translateY(-3px);border-color:var(--forest-bright)}
+.divcard .bar{position:absolute;top:0;left:0;width:5px;height:100%}
+.divcard h3{font-size:var(--fs-h3);padding-left:.4rem}
+.divcard .meta{display:flex;gap:1.3rem;margin:1rem 0 1.1rem;padding-left:.4rem}
+.divcard .meta .m .n{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:600}
+.divcard .meta .m .l{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint)}
+.themebars{display:flex;flex-direction:column;gap:.45rem;padding-left:.4rem}
+.tbar{display:flex;align-items:center;gap:.55rem;font-size:var(--fs-micro)}
+.tbar .chip{width:1.4rem;height:1.4rem;border-radius:4px;display:grid;place-items:center;color:#fff;font-family:'JetBrains Mono',monospace;font-weight:600;font-size:.72rem;flex-shrink:0}
+.tbar .tlab{min-width:6.6em;max-width:6.6em;font-weight:600;font-size:.7rem;line-height:1.1;flex-shrink:0;white-space:normal}
+.tbar .track{flex:1;height:6px;background:var(--linen-deep);border-radius:3px;overflow:hidden}
+.tbar .fill{height:100%;border-radius:3px}
+.tbar .v{font-family:'JetBrains Mono',monospace;color:var(--ink-faint);width:2.2em;text-align:right}
+
+/* ---------- themes ---------- */
+.themewrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:clamp(1rem,1.8vw,1.5rem);margin-bottom:2.6rem}
+.themecard{border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;background:var(--card)}
+.themecard .top{padding:1.3rem 1.4rem;color:#fff;position:relative}
+.themecard .top .id{font-family:'Fraunces',serif;font-size:2.6rem;font-weight:700;opacity:.32;position:absolute;right:1rem;top:.5rem}
+.themecard .top .lab{font-family:'Fraunces',serif;font-size:1.15rem;font-weight:600;max-width:22ch;position:relative;z-index:1}
+.themecard .top .stat{font-size:var(--fs-micro);margin-top:.6rem;opacity:.9;font-family:'JetBrains Mono',monospace}
+.themecard .body{padding:1.1rem 1.4rem}
+.themecard .body .lbl{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-faint);margin-bottom:.5rem;font-weight:600}
+.divstrength{display:flex;flex-wrap:wrap;gap:.4rem .8rem;margin-top:.3rem}
+.divstrength .ds{display:inline-flex;align-items:center;gap:.4rem;font-size:var(--fs-small);color:var(--ink-soft);font-weight:600}
+.divstrength .ds .dsdot{width:.7rem;height:.7rem;border-radius:3px;flex-shrink:0}
+.fac-pill{display:inline-flex;align-items:center;gap:.35rem;font-size:var(--fs-micro);background:var(--linen);border:1px solid var(--rule-soft);border-radius:20px;padding:.22rem .6rem;margin:.18rem .18rem 0 0}
+.fac-pill .dot{width:.5rem;height:.5rem;border-radius:50%}
+.matrix-wrap{overflow-x:auto}
+table.matrix{border-collapse:collapse;width:100%;font-size:var(--fs-small)}
+table.matrix th,table.matrix td{padding:.5rem .7rem;text-align:center;border:1px solid var(--rule-soft)}
+table.matrix th{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:var(--fs-micro);background:var(--parchment)}
+table.matrix th.thcol{vertical-align:bottom;padding:.45rem .4rem}
+table.matrix th.thcol .throt{display:block;white-space:normal;line-height:1.15;font-size:.72rem;font-weight:700;max-width:7em;margin:0 auto;font-family:'Plus Jakarta Sans',sans-serif}
+table.matrix td.rowh{text-align:left;font-weight:600;background:var(--parchment);white-space:nowrap}
+table.matrix td .cell{display:block;border-radius:4px;padding:.3rem 0;color:var(--ink);font-family:'JetBrains Mono',monospace}
+
+/* ---------- network ---------- */
+.netcontrols{display:flex;flex-wrap:wrap;gap:1.3rem;align-items:center;margin-bottom:1.2rem;padding:1rem 1.2rem;background:var(--card);border:1px solid var(--rule);border-radius:var(--r)}
+.netcontrols label{font-size:var(--fs-small);font-weight:600;color:var(--ink-soft);display:flex;align-items:center;gap:.55rem}
+.netcontrols input[type=range]{accent-color:var(--forest)}
+.netcontrols select{font-family:inherit;font-size:var(--fs-small);padding:.32rem .5rem;border:1px solid var(--rule);border-radius:5px;background:var(--parchment);color:var(--ink)}
+.netwrap{display:grid;grid-template-columns:1fr clamp(240px,22vw,330px);gap:1.2rem;align-items:start}
+@media(max-width:860px){.netwrap{grid-template-columns:1fr}}
+#netsvg{width:100%;height:clamp(480px,68vh,820px);background:var(--parchment);border:1px solid var(--rule);border-radius:var(--r);display:block}
+.netlegend{display:flex;flex-wrap:wrap;gap:.7rem 1.6rem;margin-top:1.1rem;font-size:clamp(.92rem,1.05vw,1.08rem);font-weight:500}
+.netlegend .li{display:flex;align-items:center;gap:.6rem;color:var(--ink-soft)}
+.netlegend .sw{width:1.5rem;height:1.5rem;border-radius:50%;flex:none}
+.nodepanel{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:1.3rem;position:sticky;top:1.5rem;min-height:200px}
+.nodepanel .empty{color:var(--ink-faint);font-size:var(--fs-small);font-style:italic}
+.nodepanel h3{font-size:var(--fs-h3)}
+.nodepanel .role{font-size:var(--fs-small);color:var(--brass);font-weight:600;margin:.2rem 0 1rem}
+.nodepanel .kv{font-size:var(--fs-small);margin:.4rem 0;display:flex;gap:.6rem}
+.nodepanel .kv .k{color:var(--ink-faint);min-width:6.5em}
+.tag{display:inline-block;font-size:var(--fs-micro);background:var(--linen);border:1px solid var(--rule-soft);border-radius:5px;padding:.16rem .5rem;margin:.16rem .16rem 0 0;font-family:'JetBrains Mono',monospace}
+
+/* ---------- synergy ---------- */
+.synwrap{display:flex;flex-direction:column;gap:clamp(1.2rem,2vw,1.9rem)}
+.syncard{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:clamp(80px,9vw,120px) 1fr}
+.syncard .spine{padding:1.4rem 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;color:#fff;gap:.5rem}
+.syncard .spine .sid{font-family:'Fraunces',serif;font-size:clamp(1.8rem,3vw,2.8rem);font-weight:700}
+.syncard .spine .novelty{font-size:var(--fs-micro);writing-mode:vertical-rl;text-transform:uppercase;letter-spacing:.18em;opacity:.85;font-family:'JetBrains Mono',monospace}
+.syncard .content{padding:clamp(1.2rem,2vw,1.8rem)}
+.syncard .content h3{font-size:var(--fs-h3);max-width:42ch}
+.syncard .tline{display:flex;flex-wrap:wrap;gap:.5rem;margin:.7rem 0 1rem}
+.syncard .narr{font-size:var(--fs-body);color:var(--ink-soft);max-width:75ch;line-height:1.6}
+.syncard .members{margin-top:1.1rem}
+.syncard .ev{margin-top:1.1rem;border-top:1px solid var(--rule-soft);padding-top:1rem;font-size:var(--fs-small)}
+.syncard .ev .ei{margin:.4rem 0;color:var(--ink-soft)}
+.syncard .ev .ei b{color:var(--forest)}
+.syncard .actions{margin-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem}
+.syncard .actions .act{font-size:var(--fs-micro);background:rgba(27,67,50,.07);border:1px solid rgba(27,67,50,.18);color:var(--forest);border-radius:20px;padding:.3rem .75rem;font-weight:600}
+.badge-novel{font-size:var(--fs-micro);padding:.18rem .55rem;border-radius:5px;font-weight:600;font-family:'JetBrains Mono',monospace}
+
+/* ---------- funding ---------- */
+#fundsvg{width:100%;height:clamp(520px,72vh,900px);background:var(--parchment);border:1px solid var(--rule);border-radius:var(--r)}
+.fundlist{margin-top:1.5rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:.8rem}
+.fundrow{background:var(--card);border:1px solid var(--rule);border-radius:6px;padding:.8rem 1rem;font-size:var(--fs-small)}
+.fundrow .g{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--forest)}
+.fundrow .pis{color:var(--ink-soft);font-size:var(--fs-micro);margin-top:.3rem}
+
+/* ---------- faculty ---------- */
+.facbar{display:flex;flex-wrap:wrap;gap:.8rem;margin-bottom:1.6rem;align-items:center}
+.facbar input{font-family:inherit;font-size:var(--fs-small);padding:.55rem .9rem;border:1px solid var(--rule);border-radius:6px;background:var(--parchment);min-width:240px;color:var(--ink)}
+.facbar select{font-family:inherit;font-size:var(--fs-small);padding:.55rem .7rem;border:1px solid var(--rule);border-radius:6px;background:var(--parchment);color:var(--ink)}
+.facgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
+.faccard{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:1.2rem;cursor:pointer;transition:transform .16s,border-color .16s;border-left:4px solid var(--rule)}
+.faccard:hover{transform:translateY(-2px)}
+.faccard .nm{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600}
+.faccard .rl{font-size:var(--fs-micro);color:var(--ink-faint);margin:.2rem 0 .7rem}
+.faccard .row{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center}
+.faccard .nih{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--brass);font-weight:600}
+.faccard.census{opacity:.62;border-left-color:var(--rule)!important}
+
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(33,28,23,.5);display:none;place-items:center;z-index:100;padding:2rem;backdrop-filter:blur(3px)}
+.modal.open{display:grid}
+.modal .box{background:var(--parchment);border-radius:10px;max-width:760px;width:100%;max-height:88vh;overflow-y:auto;padding:clamp(1.4rem,3vw,2.6rem);position:relative;border:1px solid var(--rule)}
+.modal .close{position:absolute;top:1rem;right:1.2rem;font-size:1.6rem;cursor:pointer;color:var(--ink-faint);line-height:1}
+.modal h2{font-size:var(--fs-h2)}
+.modal .mrole{color:var(--brass);font-weight:600;margin:.3rem 0 .6rem}
+.mtenure{font-size:var(--fs-small);color:var(--ink-soft);margin:0 0 1.2rem;padding:.6rem .8rem;background:var(--card);border-left:3px solid var(--brass-bright);border-radius:0 5px 5px 0}
+.mtenure .tbasis{font-size:var(--fs-micro);color:var(--ink-faint);margin-top:.3rem}
+.vflag{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--tA);font-weight:600}
+.modal .sec{margin:1.3rem 0}
+.modal .sec .lbl{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:.1em;color:var(--ink-faint);font-weight:600;margin-bottom:.5rem}
+.modal .contrib{font-size:var(--fs-small);color:var(--ink-soft);padding:.6rem .8rem;border-left:3px solid var(--forest-bright);background:var(--card);margin:.5rem 0;border-radius:0 5px 5px 0}
+
+/* provenance */
+.provgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin:1.5rem 0}
+.provcard{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:1.3rem}
+.provcard .vs{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:var(--fs-small);padding:.2rem .5rem;border-radius:4px;display:inline-block}
+.excl-row{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--tA);border-radius:6px;padding:.9rem 1.1rem;margin:.7rem 0;font-size:var(--fs-small)}
+.excl-row .nm{font-weight:600;font-family:'Fraunces',serif}
+.excl-row .rs{color:var(--ink-soft);font-size:var(--fs-micro);margin-top:.35rem}
+.tooltip{position:absolute;pointer-events:none;background:var(--ink);color:var(--parchment);font-size:var(--fs-micro);padding:.4rem .6rem;border-radius:5px;opacity:0;transition:opacity .12s;max-width:280px;z-index:200;line-height:1.4}
+
+/* ---------- division detail page ---------- */
+.divcard{cursor:pointer}
+.divcard .viewlink{position:absolute;bottom:1rem;right:1.2rem;font-size:var(--fs-micro);font-weight:600;color:var(--brass);opacity:0;transition:opacity .18s}
+.divcard:hover .viewlink{opacity:1}
+.ddback{display:inline-flex;align-items:center;gap:.4rem;font-size:var(--fs-small);color:var(--brass);font-weight:600;cursor:pointer;margin-bottom:1.3rem;border:0;background:none;font-family:inherit}
+.ddback:hover{color:var(--forest)}
+.ddhead{position:relative;background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:1.6rem 1.9rem;overflow:hidden}
+.ddhead .bar{position:absolute;top:0;left:0;width:6px;height:100%}
+.ddhead h2{font-size:var(--fs-h2)}
+.ddhead .mission{color:var(--ink-soft);max-width:78ch;margin-top:.7rem;font-size:var(--fs-body)}
+.ddkpis{display:flex;flex-wrap:wrap;gap:1px;background:var(--rule);border:1px solid var(--rule);border-radius:var(--r);overflow:hidden;margin:1.5rem 0}
+.ddkpis .k{background:var(--card);padding:1rem 1.3rem;flex:1;min-width:110px}
+.ddkpis .k .n{font-family:'Fraunces',serif;font-size:clamp(1.5rem,3vw,2.3rem);font-weight:600;color:var(--forest);line-height:1}
+.ddkpis .k .l{font-size:var(--fs-micro);text-transform:uppercase;letter-spacing:.06em;color:var(--ink-faint);margin-top:.4rem;font-weight:600}
+.ddgrid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1rem,2vw,1.5rem);align-items:start}
+@media(max-width:980px){.ddgrid{grid-template-columns:1fr}}
+.ddsec{background:var(--card);border:1px solid var(--rule);border-radius:var(--r);padding:1.3rem 1.5rem;margin-bottom:1.4rem}
+.ddsec h3{font-size:var(--fs-h3);margin-bottom:.2rem}
+.ddsec .sub{font-size:var(--fs-micro);color:var(--ink-faint);margin-bottom:1rem;text-transform:uppercase;letter-spacing:.07em;font-weight:600}
+.ddsec.full{grid-column:1/-1}
+.ddfac{display:flex;flex-wrap:wrap;gap:.5rem}
+.ddfac .f{display:inline-flex;align-items:center;gap:.45rem;background:var(--linen);border:1px solid var(--rule-soft);border-radius:20px;padding:.3rem .75rem;font-size:var(--fs-small);cursor:pointer;transition:transform .14s,border-color .14s}
+.ddfac .f:hover{transform:translateY(-1px);border-color:var(--forest-bright)}
+.ddfac .f .dot{width:.6rem;height:.6rem;border-radius:50%;flex-shrink:0}
+.ddfac .f .pc{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--ink-faint)}
+.ddfac .f .xa{font-size:var(--fs-micro);color:var(--brass);font-weight:600}
+.ddrow{display:flex;align-items:center;gap:.6rem;font-size:var(--fs-small);margin:.45rem 0}
+.ddrow .lab{min-width:8.5em;font-weight:600;display:flex;align-items:center;gap:.4rem}
+.ddrow .lab .sw{width:.7rem;height:.7rem;border-radius:3px;flex-shrink:0}
+.ddrow .track{flex:1;height:8px;background:var(--linen-deep);border-radius:4px;overflow:hidden}
+.ddrow .track .fill{height:100%;border-radius:4px}
+.ddrow .v{font-family:'JetBrains Mono',monospace;color:var(--ink-faint);min-width:2.6em;text-align:right;font-size:var(--fs-micro)}
+.ddpair{font-size:var(--fs-small);margin:.4rem 0;display:flex;justify-content:space-between;gap:.6rem}
+.ddpair .c{font-family:'JetBrains Mono',monospace;color:var(--brass);font-weight:600}
+.ddpaper{border-bottom:1px solid var(--rule-soft);padding:.55rem 0;font-size:var(--fs-small)}
+.ddpaper:last-child{border-bottom:0}
+.ddpaper .t{color:var(--ink);font-weight:500;line-height:1.4}
+.ddpaper .m{font-size:var(--fs-micro);color:var(--ink-faint);margin-top:.2rem;display:flex;gap:.8rem;flex-wrap:wrap}
+.ddpaper .cit{font-family:'JetBrains Mono',monospace;color:var(--brass);font-weight:600}
+.ddnews{display:block;padding:.5rem 0;border-bottom:1px solid var(--rule-soft);font-size:var(--fs-small);color:var(--ink-soft);text-decoration:none}
+.ddnews:last-child{border-bottom:0}
+.ddnews:hover .nt{color:var(--forest)}
+.ddnews .dt{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--brass);margin-right:.5rem}
+.ddcollab .ci{display:flex;align-items:center;gap:.6rem;margin:.35rem 0;font-size:var(--fs-small)}
+.ddcollab .ci .flag{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--ink-faint);min-width:2.2em}
+.ddcollab .ci .nm{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ddcollab .ci .track{width:34%;height:7px;background:var(--linen-deep);border-radius:4px;overflow:hidden;flex-shrink:0}
+.ddcollab .ci .track .fill{height:100%;border-radius:4px}
+.ddcollab .ci .v{font-family:'JetBrains Mono',monospace;font-size:var(--fs-micro);color:var(--ink-faint);min-width:2.2em;text-align:right}
+.collabcols{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+@media(max-width:760px){.collabcols{grid-template-columns:1fr}}
+.ddmapwrap{display:grid;grid-template-columns:1.5fr 1fr;gap:1.4rem;align-items:start}
+@media(max-width:980px){.ddmapwrap{grid-template-columns:1fr}}
+.ddmap{width:100%;height:clamp(280px,40vh,440px);background:var(--parchment);border:1px solid var(--rule);border-radius:var(--r);display:block}
+.maptabs{display:flex;gap:.5rem;margin-bottom:.8rem}
+.maptab{font-size:var(--fs-micro);font-weight:600;padding:.35rem .85rem;border:1px solid var(--rule);border-radius:20px;cursor:pointer;background:var(--parchment);color:var(--ink-soft)}
+.maptab.active{background:var(--forest);color:#fff;border-color:var(--forest)}
+.mapnote{font-size:var(--fs-micro);color:var(--ink-faint);margin-top:.5rem}
+.mobnav{display:none}
+@media(max-width:720px){
+  .app{grid-template-columns:1fr}
+  nav.rail{position:fixed;left:-100%;transition:left .25s;width:78%;box-shadow:0 0 40px rgba(0,0,0,.2)}
+  nav.rail.open{left:0}
+  .mobnav{display:flex;position:sticky;top:0;z-index:40;background:var(--parchment);border-bottom:1px solid var(--rule);padding:.8rem 1rem;align-items:center;gap:1rem}
+  .mobnav .burger{font-size:1.4rem;cursor:pointer}
+}
+</style>
+</head>
+<body>
+<div class="mobnav"><span class="burger" onclick="document.querySelector('.rail').classList.toggle('open')">☰</span><b style="font-family:Fraunces,serif">OB/GYN Research Atlas</b></div>
+<div class="app">
+  <nav class="rail">
+    <div class="brand">
+      <div class="kicker">UW–Madison</div>
+      <div class="ttl">OB/GYN<br>Research Atlas</div>
+      <div class="sub">Department-wide faculty research enterprise · 2026</div>
+    </div>
+    <div class="navlink active" data-v="overview"><span class="ix">01</span> Overview</div>
+    <div class="navlink" data-v="divisions"><span class="ix">02</span> Divisions</div>
+    <div class="navlink" data-v="themes"><span class="ix">03</span> Research Themes</div>
+    <div class="navlink" data-v="network"><span class="ix">04</span> Collaboration Network</div>
+    <div class="navlink" data-v="synergies"><span class="ix">05</span> Synergy Areas</div>
+    <div class="navlink" data-v="funding"><span class="ix">06</span> Funding Web</div>
+    <div class="navlink" data-v="faculty"><span class="ix">07</span> Faculty</div>
+    <div class="navlink" data-v="provenance"><span class="ix">08</span> Methods &amp; Provenance</div>
+    <div class="foot">Built from primary sources.<br>Methods &amp; limitations: view 08.<br><span id="genstamp"></span></div>
+  </nav>
+  <main>
+    <!-- 01 OVERVIEW -->
+    <section class="view active" id="overview">
+      <div class="hero">
+        <div class="kicker">Department of Obstetrics &amp; Gynecology · Strategic Research Assessment</div>
+        <h1>A research enterprise, <em>mapped</em>.</h1>
+        <p class="lede">Every publishing faculty member, read and inventoried; every collaboration, grant tie, and shared method traced and verified. This atlas turns the department's research into evidence you can navigate — by division, by theme, by the connections between people.</p>
+      </div>
+      <figure class="herofig">
+        <img src="figures/division_network.svg" alt="Distributed collaboration network: eight divisions as equal partners, edges weighted by co-authored papers between them">
+        <figcaption>The department as a connected network of equals — eight divisions sized identically, linked by their <em>actual</em> co-authored output (line weight = papers written together; e.g., 56 between Reproductive Sciences and Gynecologic Oncology). No center, no hierarchy.</figcaption>
+      </figure>
+      <div class="kpis" id="kpis"></div>
+      <div class="grid2">
+        <div class="panel">
+          <h3>Research themes by output</h3>
+          <div class="ph-sub">Papers inventoried across six strategic themes (faculty contribute to several)</div>
+          <div class="chartbox"><canvas id="themeChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <h3>Model systems</h3>
+          <div class="ph-sub">What the department studies, by paper count</div>
+          <div class="chartbox"><canvas id="modelChart"></canvas></div>
+        </div>
+      </div>
+      <hr class="rule">
+      <div class="panel">
+        <h3>How to read this atlas</h3>
+        <div class="ph-sub" style="margin-bottom:1rem">Eight views, one verified substrate</div>
+        <div id="readme" style="font-size:var(--fs-small);color:var(--ink-soft);line-height:1.7"></div>
+      </div>
+      <hr class="rule">
+      <div class="panel">
+        <h3>Department experience profile</h3>
+        <div class="ph-sub">Faculty by estimated years at UW–Madison, from earliest documented footprint (ORCID appointment, NIH grant, or first UW publication) — a floor, not an exact hire date. Hover a band for names; many are <span class="vflag">[VERIFY]</span> where only one weak public signal exists.</div>
+        <div id="seniority"></div>
+      </div>
+      <hr class="rule">
+      <div class="panel">
+        <h3>Collaboration geography</h3>
+        <div class="ph-sub">Where the department's external co-authors are — every institution outside OB/GYN that a faculty member has co-published with, sized by co-authored papers. Bubble area = shared papers; hover for the institution.</div>
+        <div class="ddmapwrap">
+          <div><div class="maptabs"><span class="maptab active" data-m="world" onclick="switchDeptMap('world',this)">World</span><span class="maptab" data-m="us" onclick="switchDeptMap('us',this)">United States</span></div>
+            <svg class="ddmap" id="deptmap"></svg></div>
+          <div id="deptcountries" class="ddcollab"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 DIVISIONS -->
+    <section class="view" id="divisions">
+      <div class="viewhead"><div class="eyebrow">02 · Structure</div><h2>Eight divisions, one enterprise</h2>
+        <p>The department spans seven clinical divisions plus cores and administration. Reproductive Sciences is the extramurally-funded engine; the clinical divisions carry the largest faculty mass and the implementation-science output. The colored letters below each card are the six research themes — hover any letter for its name.</p></div>
+      <div class="themekey" id="divthemekey"></div>
+      <div class="divgrid" id="divgrid"></div>
+    </section>
+
+    <!-- 02b DIVISION DETAIL (reached by clicking a division tile) -->
+    <section class="view" id="division-detail"><div id="divdetail"></div></section>
+
+    <!-- 03 THEMES -->
+    <section class="view" id="themes">
+      <div class="viewhead"><div class="eyebrow">03 · Intellectual map</div><h2>Six research themes</h2>
+        <p>Themes are cross-cutting strengths, not silos. Each maps where the department's work concentrates and which divisions share it. Methods and model systems (Theme F) are foundational tooling that underpins the disease-focused themes — reproductive immunology, for example, serves preeclampsia, preterm birth, and PCOS alike. Faculty are listed as contributors to each area, grouped by division and <b>not ranked</b>; paper counts reflect the representative ~10–15 papers inventoried per person, so they show focus, not total output.</p></div>
+      <div class="themewrap" id="themewrap"></div>
+      <div class="panel">
+        <h3>Theme × Division concentration</h3>
+        <div class="ph-sub">Paper counts — darker cells mark where a division's research mass sits</div>
+        <div class="matrix-wrap"><div id="matrix"></div></div>
+      </div>
+    </section>
+
+    <!-- 04 NETWORK -->
+    <section class="view" id="network">
+      <div class="viewhead"><div class="eyebrow">04 · Who works with whom</div><h2>The collaboration network</h2>
+        <p>Every line is a measured tie between two faculty. <b>Tie strength</b> — the slider — is a weighted blend, each component scored 0–1: co-authorship (0.25), shared funding (0.20), shared research themes (0.20), shared or complementary methods (0.15), and shared model systems (0.10); 0.10 is a single modest shared signal, 0.5+ a strong multi-signal bond. Solid green lines are realized <b>co-authorship</b> (thicker = stronger). Dashed amber lines are <b>latent ties</b> — an <em>affinity</em> tie (shared funding, methods, themes, or models) between a pair who have <em>not</em> co-published yet, especially across divisions: an unrealized collaboration worth surfacing (toggle <i>Show latent + affinity ties</i>). Filter to a division to see its <b>whole roster</b>, isolates included; click a person to pin their immediate network, double-click to refit.</p></div>
+      <div class="netcontrols">
+        <label title="Minimum blended tie strength needed to draw an edge. Tie strength = weighted sum of co-authorship (0.25) + shared funding (0.20) + themes (0.20) + methods (0.15) + model systems (0.10), each 0–1.">Tie strength ≥ <input type="range" id="netthr" min="0.05" max="0.5" step="0.01" value="0.1"><span class="mono" id="netthrv">0.10</span></label>
+        <label title="Pick a division to see its whole roster — including faculty with no department co-author (drawn as dashed-ring isolates) — auto-zoomed to fill the canvas.">Division <select id="netdiv"><option value="all">All divisions</option></select></label>
+        <label title="Affinity ties are connections inferred from shared funding, themes, methods, or model systems. Latent ties are the subset with NO co-publication yet (dashed amber) — potential collaborations, especially across divisions."><input type="checkbox" id="netunexp"> Show latent + affinity ties</label>
+        <label>Size by <select id="netsize"><option value="coauthor_degree">Co-author degree</option><option value="affinity">Affinity strength</option><option value="nih_grants">NIH grants</option></select></label>
+      </div>
+      <div class="netwrap">
+        <div>
+          <svg id="netsvg"></svg>
+          <div class="netlegend" id="netlegend"></div>
+        </div>
+        <div class="nodepanel" id="nodepanel"><div class="empty">Click any node to see that faculty member's research profile and their strongest collaborators.</div></div>
+      </div>
+      <div class="panel" style="margin-top:1.5rem">
+        <h3>Division collaboration matrix</h3>
+        <div class="ph-sub">Co-authored papers between divisions — the macro view the graph can't show at a glance. Darker = more shared papers; the diagonal is within-division collaboration.</div>
+        <div class="matrix-wrap"><div id="divmatrix"></div></div>
+      </div>
+    </section>
+
+    <!-- 05 SYNERGIES -->
+    <section class="view" id="synergies">
+      <div class="viewhead"><div class="eyebrow">05 · Where the department aligns</div><h2>Cross-faculty synergy areas</h2>
+        <p>Synthesized from the connection graph by a heterogeneous AI council (independent proposal + adversarial verification), then grounded in concrete evidence — specific people, shared grants, co-authored papers, shared methods. Each area names its members and its realized-vs-latent status.</p></div>
+      <div class="synwrap" id="synwrap"></div>
+    </section>
+
+    <!-- 06 FUNDING -->
+    <section class="view" id="funding">
+      <div class="viewhead"><div class="eyebrow">06 · The money web</div><h2>Shared funding network</h2>
+        <p>Beyond who holds a grant: who shares one. This bipartite map links faculty to the grants and funders they acknowledge in common — the co-investigator, subaward, and foundation ties that ordinary PI-name lookups miss.</p></div>
+      <svg id="fundsvg"></svg>
+      <div class="fundlist" id="fundlist"></div>
+    </section>
+
+    <!-- 07 FACULTY -->
+    <section class="view" id="faculty">
+      <div class="viewhead"><div class="eyebrow">07 · The people</div><h2>Faculty directory</h2>
+        <p>Every faculty member in the census. Click a card for the full research profile: themes, methods, model systems, funding acknowledged, and signature contributions drawn from their inventoried papers.</p></div>
+      <div class="facbar">
+        <input id="facsearch" placeholder="Search name, method, theme…">
+        <select id="facdiv"><option value="all">All divisions</option></select>
+        <select id="facsort"><option value="name">Sort: name</option><option value="nih">Sort: NIH grants</option><option value="papers">Sort: papers</option><option value="degree">Sort: connections</option><option value="seniority">Sort: years at UW</option></select>
+        <span class="mono" id="faccount" style="color:var(--ink-faint);font-size:var(--fs-micro)"></span>
+      </div>
+      <div class="facgrid" id="facgrid"></div>
+    </section>
+
+    <!-- 08 PROVENANCE -->
+    <section class="view" id="provenance">
+      <div class="viewhead"><div class="eyebrow">08 · Above reproach</div><h2>Methods &amp; provenance</h2>
+        <p>This database was built to be defensible. Bibliographic facts came from programmatic APIs; census facts were triangulated from ≥2 sources; interpretive claims passed a heterogeneous AI council. Wrong-person corpora were caught and excluded — and documented here.</p></div>
+      <div id="provbody"></div>
+    </section>
+  </main>
+</div>
+<div class="modal" id="modal"><div class="box"><span class="close" onclick="closeModal()">×</span><div id="modalbody"></div></div></div>
+<div class="tooltip" id="tooltip"></div>
+<script src="dashboard_data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
