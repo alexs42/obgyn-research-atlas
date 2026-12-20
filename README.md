@@ -1,5 +1,6 @@
 # UW–Madison OB/GYN Research Atlas
 
+## !!  NOTE : EXPERIMENTAL LLM CREATION - UNVERIFIED BY HUMANS !! 
 Interactive, fully self-contained web dashboard of the University of Wisconsin–Madison
 Department of Obstetrics & Gynecology research enterprise — faculty, research themes,
 divisions, the collaboration network, funding, and cross-faculty synergy areas.
